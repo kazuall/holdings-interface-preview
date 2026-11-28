@@ -105,7 +105,7 @@
   <nav class="links" aria-label="Profile"><a href="https://www.linkedin.com/in/victor-tricard-893660300/">LinkedIn</a><a href="mailto:victortricard@gmail.com">Email</a></nav>
 </header>
 <main id="studies" tabindex="-1">
-  <nav class="case-nav" aria-label="Case studies"><a href="#holdings">Holdings</a><a href="#bank-imports">Bank imports &amp; invoices</a><a href="#email">Email workflows</a></nav>
+  <nav class="case-nav" aria-label="Case studies"><a href="#holdings">Holdings</a><a href="#bank-imports">Bank sync &amp; invoices</a><a href="#email">Email workflows</a></nav>
   <article id="holdings">
     <h2>Holdings and freshness monitoring</h2>
     <p class="stack"><span>Python</span><span>SQLite</span><span>React</span><span>Linux VPS (systemd)</span><span>Read-only sources (IBKR, OKX, Kraken, Solana, Lighter)</span></p>
@@ -158,20 +158,20 @@
     </section>
   </article>
   <article id="bank-imports">
-    <h2>Bank imports and invoice review</h2>
-    <p class="stack"><span>Python</span><span>PowerShell</span><span>SHA-256</span><span>Idempotent CSV import</span><span>Actual Budget</span></p>
-    <p>Two bank exports can cover the same transactions. After an interrupted import, I need to determine which entries have already reached the budget. I built an importer for Actual Budget and a separate document intake routine for ADMIN DROP.</p>
+    <h2>Bank sync and invoice review</h2>
+    <p class="stack"><span>Actual Budget</span><span>Enable Banking API</span><span>Bank reconciliation</span><span>SHA-256</span></p>
+    <p>I connected my two bank accounts to Actual Budget through Enable Banking. I now start a sync in Actual instead of downloading statements. When I switched from CSV imports, I checked whether the bank feed matched transactions already in my budget.</p>
     <div class="case-body">
       <section class="architecture" aria-labelledby="arch-bank-imports">
         <h3 id="arch-bank-imports">Architecture</h3>
         <div class="panel" id="view-bank-imports">
-          <h4>Bank import</h4><figure class="schematic" data-title="Bank import">
-            <div class="frame" style="--wide:31.63416rem; --compact:18.04873rem">
-              <a class="wide" data-view="wide" href="diagrams/bank-imports-wide.svg?v=43248216b9" aria-label="Enlarge Bank import diagram"><img src="diagrams/bank-imports-wide.svg?v=43248216b9" width="506" height="937" alt="The importer waits for a stable statement, checks the account and verifies the locked copy with SHA-256. Actual Budget is backed up before import using stable transaction IDs. A verified receipt allows archiving. An uncertain write pauses the watcher for audit."></a>
-              <a class="compact" data-view="compact" href="diagrams/bank-imports-compact.svg?v=4c143c23f8" aria-label="Enlarge Bank import diagram"><img src="diagrams/bank-imports-compact.svg?v=4c143c23f8" width="289" height="925" alt="The importer waits for a stable statement, checks the account and verifies the locked copy with SHA-256. Actual Budget is backed up before import using stable transaction IDs. A verified receipt allows archiving. An uncertain write pauses the watcher for audit."></a>
+          <h4>Bank sync</h4><figure class="schematic" data-title="Bank sync">
+            <div class="frame" style="--wide:28.93367rem; --compact:16.89427rem">
+              <a class="wide" data-view="wide" href="diagrams/bank-imports-wide.svg?v=831ee35d74" aria-label="Enlarge Bank sync diagram"><img src="diagrams/bank-imports-wide.svg?v=831ee35d74" width="463" height="529" alt="Actual Budget syncs two linked accounts via Enable Banking. I compared snapshots for matched and new transactions and verified the booked balance separately from pending amounts."></a>
+              <a class="compact" data-view="compact" href="diagrams/bank-imports-compact.svg?v=3684f489e9" aria-label="Enlarge Bank sync diagram"><img src="diagrams/bank-imports-compact.svg?v=3684f489e9" width="270" height="404" alt="Actual Budget syncs two linked accounts via Enable Banking. I compared snapshots for matched and new transactions and verified the booked balance separately from pending amounts."></a>
             </div>
-            <figcaption>The receipt ties one import attempt to the exact file that was read.
-              <span class="figure-links"><a data-view="wide" href="diagrams/bank-imports-wide.svg?v=43248216b9" aria-label="Full diagram for Bank import">Full diagram</a><a class="source" href="diagrams/bank-imports.mmd?v=7e27967481" download="bank-imports.mmd" aria-label="Mermaid source for Bank import">Mermaid source</a></span>
+            <figcaption>The bank feed runs from Actual. The checks shown here are the ones I used to verify the switch.
+              <span class="figure-links"><a data-view="wide" href="diagrams/bank-imports-wide.svg?v=831ee35d74" aria-label="Full diagram for Bank sync">Full diagram</a><a class="source" href="diagrams/bank-imports.mmd?v=72b9ee2f10" download="bank-imports.mmd" aria-label="Mermaid source for Bank sync">Mermaid source</a></span>
             </figcaption>
           </figure>
         </div>
@@ -188,8 +188,8 @@
         </div>
       </section>
     <div class="checks">
-      <section><h3>Integrity checks</h3><p>The importer locks the file snapshot, backs up the budget and uses stable transaction IDs across overlapping periods. An uncertain write pauses the watcher until its receipt can be checked. In ADMIN DROP, a fingerprint verifies the original document. Visual review caught an incorrect proposed amount on a cancelled invoice.</p></section>
-      <section class="result"><h3>Verified result</h3><p>One recovery added 6 transactions and skipped 280 duplicates. Replaying the same file added 0. An independent read confirmed that entries already in the budget were preserved.</p></section>
+      <section><h3>Integrity checks</h3><p>I compared budget snapshots before and after the first sync on one account, then checked the booked balance against the bank, treating pending items separately. Invoice review follows its own workflow. A SHA-256 fingerprint verifies the original file, and visual review caught an incorrect amount on a cancelled invoice.</p></section>
+      <section class="result"><h3>Verified result</h3><p>On the first sync of that account, 235 existing entries gained bank references and 7 new transactions appeared. The comparison found no duplicates or deletions. After I entered the opening balance, the booked balance matched the bank to the cent.</p></section>
     </div>
     </div>
   </article>
@@ -230,7 +230,7 @@
     </div>
   </article>
 </main>
-<footer class="footnote"><h2>Privacy &amp; Verification</h2><p>These personal systems process my own financial records and correspondence. The diagrams and examples are anonymised. Import and calendar outcomes refer to specific documented runs. The freshness example uses synthetic timestamps from the manual pilot.</p></footer>
+<footer class="footnote"><h2>Privacy &amp; Verification</h2><p>These personal systems process my own financial records and correspondence. The diagrams and examples are anonymised. Bank sync and calendar outcomes refer to specific documented runs. The freshness example uses synthetic timestamps from the manual pilot.</p></footer>
 <dialog aria-labelledby="viewer-title">
   <div class="viewer-bar"><strong id="viewer-title"></strong><div class="viewer-tools">
     <button type="button" data-step="-1" aria-label="Zoom out">−</button>
